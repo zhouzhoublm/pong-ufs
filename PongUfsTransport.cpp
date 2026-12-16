@@ -50,8 +50,8 @@ static uint32_t gWifiUfsReady;
 static bool gTransportAttempted;
 enum : uint64_t {
   // Pong LUN0 GPT entry "userdata", captured from this phone in recovery.
-  kPongUserdataFirst4k = 0x413248ULL,
-  kPongUserdataLast4k = 0x373f9f9ULL, /* unicorn: 221GB userdata (sda36 237290631168 B / 4096 - 2) */
+  kPongUserdataFirst4k = 0x2dfa00ULL, /* unicorn: GPT entryFirst of userdata (sda) */
+  kPongUserdataLast4k = 0x3a1f3faULL, /* unicorn: GPT entryLast of userdata (sda) */
   kRootLogicalBlock = 512,
 };
 struct RootDiskWindow {
