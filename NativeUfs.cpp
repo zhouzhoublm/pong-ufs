@@ -10,6 +10,26 @@
 #include <kern/thread.h>
 #include <pexpert/pexpert.h>
 #include "../PongProbe.h"
+// Device-memory mapping for kernel-proper drivers that run after IOKit is up
+// (k60_usblog CDC console). The xnu-12377 PONG port's late io_map() path
+// (kmem_alloc KMA_IO + pmap_map) yields VAs whose device reads take a
+// synchronous external abort, while this IOMemoryDescriptor path is what the
+// UFS transport already uses for the same SMMU/GCC/controller registers.
+// Mappings are kept alive for the life of the kernel.
+extern "C" vm_offset_t native_pong_io_map (uint64_t physical, uint64_t bytes)
+{
+  static IOMemoryMap * kept[24];
+  static unsigned keptCount;
+  IOMemoryDescriptor * memory = IOMemoryDescriptor::withPhysicalAddress (
+      physical, bytes, kIODirectionInOut);
+  if (!memory) return 0;
+  IOMemoryMap * map = memory->map (kIOMapAnywhere | kIOMapInhibitCache);
+  memory->release ();
+  if (!map) return 0;
+  if (keptCount < 24) kept[keptCount++] = map;
+  return static_cast<vm_offset_t> (map->getVirtualAddress ());
+}
+
 extern "C" bool pong_ufs_transport_start(IOService *);
 
 extern "C" {
